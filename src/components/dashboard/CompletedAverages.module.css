@@ -1,0 +1,56 @@
+.wrapper {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  padding: 18px 20px;
+  box-shadow: var(--shadow-sm);
+}
+
+.title {
+  font-size: 0.95rem;
+  margin: 0 0 12px;
+}
+
+.averages {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.averageCard {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--color-background);
+}
+
+.value {
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: var(--color-approved);
+}
+
+.label {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--color-text-strong);
+}
+
+.detail,
+.note {
+  font-size: 0.78rem;
+  color: var(--color-text-muted);
+}
+
+.note {
+  margin: 12px 0 0;
+  line-height: 1.45;
+}
+
+@media (max-width: 420px) {
+  .averages {
+    grid-template-columns: 1fr;
+  }
+}

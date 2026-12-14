@@ -50,6 +50,11 @@ export const CBC_SUBJECT_IDS: string[] = [
  *    ejemplo "5-02"). Esto está señalado explícitamente para que se
  *    pueda reemplazar por los códigos reales de la UBA sin tocar la
  *    lógica de la app.
+ *
+ * 6. `isPromotable` / `promotionAverage` (régimen de promoción): estas
+ *    reglas dependen de la cátedra y no se conocen de forma uniforme,
+ *    por eso no se inventan valores en el plan base. El usuario las
+ *    configura desde el panel de cada materia al marcarla como cursando.
  */
 export const curriculum: Subject[] = [
   // ---------------------------------------------------------------
