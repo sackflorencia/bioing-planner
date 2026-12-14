@@ -11,9 +11,11 @@ import ConfirmDialog from '../../components/common/ConfirmDialog';
 import styles from './Dashboard.module.css';
 
 export default function Dashboard() {
-  const { stats, resetProgress } = useCurriculum();
+  const { subjects, stats, resetProgress } = useCurriculum();
   const { activePlan, getPlanSummary, resetPlans } = useSemesterPlanner();
   const [showResetDialog, setShowResetDialog] = useState(false);
+  const [isExporting, setIsExporting] = useState(false);
+  const [exportError, setExportError] = useState<string | null>(null);
 
   const activePlanSummary = activePlan ? getPlanSummary(activePlan.id) : null;
 
@@ -23,6 +25,20 @@ export default function Dashboard() {
     setShowResetDialog(false);
   }
 
+  async function handleExport() {
+    setIsExporting(true);
+    setExportError(null);
+    try {
+      const { exportCurriculumToExcel } = await import('../../services/curriculumExcelService');
+      await exportCurriculumToExcel(subjects, stats.cbcAverage, stats.careerAverage);
+    } catch (error) {
+      console.error('[Dashboard] No se pudo exportar el plan de estudios.', error);
+      setExportError('No se pudo generar el archivo Excel. Intentá nuevamente.');
+    } finally {
+      setIsExporting(false);
+    }
+  }
+
   return (
     <div className="page">
       <div className={styles.headerRow}>
@@ -30,10 +46,21 @@ export default function Dashboard() {
           <h1 className="pageTitle">Dashboard</h1>
           <p className="pageSubtitle">Un vistazo rápido a tu avance en la carrera.</p>
         </div>
-        <button type="button" className={styles.resetButton} onClick={() => setShowResetDialog(true)}>
-          Restablecer progreso
-        </button>
+        <div className={styles.headerActions}>
+          <button
+            type="button"
+            className={styles.exportButton}
+            onClick={handleExport}
+            disabled={isExporting}
+          >
+            {isExporting ? 'Generando Excel...' : 'Exportar Excel'}
+          </button>
+          <button type="button" className={styles.resetButton} onClick={() => setShowResetDialog(true)}>
+            Restablecer progreso
+          </button>
+        </div>
       </div>
+      {exportError ? <p className={styles.exportError} role="alert">{exportError}</p> : null}
 
       <StatsSummary stats={stats} />
 
