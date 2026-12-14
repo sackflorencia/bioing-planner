@@ -23,10 +23,11 @@ export function isValidGrade(value: number): boolean {
   return Number.isFinite(value) && value >= GRADE_MIN && value <= GRADE_MAX;
 }
 
-/** Redondea a 2 decimales para no arrastrar errores de punto flotante
- *  en el promedio (ej. 7.166666...). */
-function round2(value: number): number {
-  return Math.round(value * 100) / 100;
+/** Redondea el promedio parcial al entero más cercano; 3.x se mantiene
+ *  en 3 para no convertir una nota menor a 4 en una nota aprobada. */
+export function roundPartialAverage(value: number): number {
+  if (value >= 3 && value < 4) return 3;
+  return Math.floor(value + 0.5);
 }
 
 /**
@@ -43,7 +44,7 @@ export function calculateAverage(partialGrades: PartialGrade[]): number | null {
   const loaded = partialGrades.map((grade) => grade.value).filter((value): value is number => value !== null);
   if (loaded.length === 0) return null;
   const sum = loaded.reduce((acc, value) => acc + value, 0);
-  return round2(sum / loaded.length);
+  return roundPartialAverage(sum / loaded.length);
 }
 
 /**

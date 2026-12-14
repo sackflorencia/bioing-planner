@@ -27,6 +27,10 @@ export interface AcademicRecord {
   partialGrades: PartialGrade[];
   /** null = todavía no se rindió/registró el final. */
   finalGrade: number | null;
+  /** Configuración particular de la materia cargada por el usuario. */
+  isPromotable?: boolean;
+  /** Promedio mínimo requerido para promocionar. */
+  promotionAverage?: number;
   /** true si la materia terminó aprobándose por promoción, false si
    *  se aprobó por final. undefined mientras la materia no está
    *  aprobada (o si se aprobó "directamente", sin cursar). */

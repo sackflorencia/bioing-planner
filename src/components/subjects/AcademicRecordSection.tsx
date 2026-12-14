@@ -1,6 +1,12 @@
 import { useState } from 'react';
 import type { SubjectWithStatus } from '../../interfaces/Subject';
-import { FINAL_PASSING_GRADE, GRADE_MAX, GRADE_MIN, passesFinal } from '../../utils/academicUtils';
+import {
+  FINAL_PASSING_GRADE,
+  GRADE_MAX,
+  GRADE_MIN,
+  isValidGrade,
+  passesFinal,
+} from '../../utils/academicUtils';
 import styles from './AcademicRecordSection.module.css';
 
 interface AcademicRecordSectionProps {
@@ -11,6 +17,7 @@ interface AcademicRecordSectionProps {
   onRegisterFinal: (grade: number) => void;
   onPromote: () => void;
   onUnmarkInProgress: () => void;
+  onChangePromotionConfig: (isPromotable: boolean, promotionAverage?: number) => void;
 }
 
 function parseGradeInput(raw: string): number | null {
@@ -41,6 +48,7 @@ export default function AcademicRecordSection({
   onRegisterFinal,
   onPromote,
   onUnmarkInProgress,
+  onChangePromotionConfig,
 }: AcademicRecordSectionProps) {
   const [finalDraft, setFinalDraft] = useState('');
 
@@ -119,6 +127,40 @@ export default function AcademicRecordSection({
       <p className={styles.modeLine}>
         Modalidad de aprobación: <strong>{approvalModeLabel(subject)}</strong>
       </p>
+
+      {isInProgress ? (
+        <div className={styles.promotionConfig}>
+          <label className={styles.checkboxRow}>
+            <input
+              type="checkbox"
+              checked={subject.isPromotable ?? false}
+              onChange={(event) => {
+                onChangePromotionConfig(event.target.checked, subject.promotionAverage);
+              }}
+            />
+            Esta materia es promocionable
+          </label>
+          {subject.isPromotable ? (
+            <label className={styles.averageConfig}>
+              Promedio mínimo
+              <input
+                type="number"
+                min={GRADE_MIN}
+                max={GRADE_MAX}
+                step={0.1}
+                className={styles.gradeInput}
+                value={subject.promotionAverage ?? ''}
+                onChange={(event) => {
+                  const value = event.target.value === '' ? undefined : Number(event.target.value);
+                  if (value === undefined || (isValidGrade(value))) {
+                    onChangePromotionConfig(true, value);
+                  }
+                }}
+              />
+            </label>
+          ) : null}
+        </div>
+      ) : null}
 
       {subject.isPromotable ? (
         subject.promotionAverage !== undefined ? (

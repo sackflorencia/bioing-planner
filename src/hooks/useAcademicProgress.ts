@@ -104,6 +104,24 @@ export function useAcademicProgress() {
     });
   }, []);
 
+  const setPromotionConfig = useCallback((
+    subjectId: string,
+    isPromotable: boolean,
+    promotionAverage?: number
+  ) => {
+    setAcademicRecords((prev) => {
+      const withRecord = ensureRecord(prev, subjectId);
+      return {
+        ...withRecord,
+        [subjectId]: {
+          ...withRecord[subjectId],
+          isPromotable,
+          promotionAverage: isPromotable ? promotionAverage : undefined,
+        },
+      };
+    });
+  }, []);
+
   const resetAcademicProgress = useCallback(() => {
     setInProgressIds([]);
     setAcademicRecords({});
@@ -119,6 +137,7 @@ export function useAcademicProgress() {
     setPartialGradeValue,
     setFinalGrade,
     setPassedByPromotion,
+    setPromotionConfig,
     resetAcademicProgress,
   };
 }

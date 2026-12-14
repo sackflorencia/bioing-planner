@@ -62,9 +62,10 @@ export interface Subject {
   alternateSemesters?: number[];
   /** Aclaraciones libres que se muestran en el panel de detalle. */
   notes?: string;
-  /** false = la materia requiere final obligatorio sin importar el
-   *  promedio de parciales (no se ofrece la opción de promocionar). */
-  isPromotable: boolean;
+  /** true = se puede promocionar, false = final obligatorio, undefined =
+   *  todavía no se configuró para esta materia. La configuración
+   *  efectiva puede guardarse por usuario en AcademicRecord. */
+  isPromotable?: boolean;
   /** Promedio mínimo de parciales para poder promocionar. Sólo tiene
    *  sentido si isPromotable es true; si isPromotable es true pero
    *  este valor no está definido, se trata como "todavía sin

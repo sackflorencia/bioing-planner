@@ -18,6 +18,7 @@ export default function Curriculum() {
     setPartialGradeValue,
     registerFinalGrade,
     promoteSubject,
+    setPromotionConfig,
   } = useCurriculum();
   const [searchParams, setSearchParams] = useSearchParams();
   const [selectedSubjectId, setSelectedSubjectId] = useState<string | null>(null);
@@ -81,6 +82,7 @@ export default function Curriculum() {
           onChangePartial={setPartialGradeValue}
           onRegisterFinal={registerFinalGrade}
           onPromote={promoteSubject}
+          onChangePromotionConfig={setPromotionConfig}
         />
       ) : null}
     </div>

@@ -39,6 +39,7 @@ export function useCurriculum() {
     setPartialGradeValue,
     setFinalGrade,
     setPassedByPromotion,
+    setPromotionConfig,
     resetAcademicProgress,
   } = useAcademicProgress();
 
@@ -133,5 +134,6 @@ export function useCurriculum() {
     setPartialGradeValue,
     registerFinalGrade,
     promoteSubject,
+    setPromotionConfig,
   };
 }

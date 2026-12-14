@@ -121,6 +121,26 @@
   margin: 0 0 10px;
 }
 
+.promotionConfig {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 8px 0;
+}
+
+.checkboxRow,
+.averageConfig {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.83rem;
+  color: var(--color-text);
+}
+
+.averageConfig {
+  justify-content: space-between;
+}
+
 .promoteButton {
   padding: 9px 14px;
   border-radius: 9px;

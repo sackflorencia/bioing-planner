@@ -6,6 +6,7 @@ import ProgressBar from '../../components/dashboard/ProgressBar';
 import UpcomingSubjects from '../../components/dashboard/UpcomingSubjects';
 import SemesterProgressTable from '../../components/dashboard/SemesterProgressTable';
 import CurrentAverages from '../../components/dashboard/CurrentAverages';
+import CompletedAverages from '../../components/dashboard/CompletedAverages';
 import ConfirmDialog from '../../components/common/ConfirmDialog';
 import styles from './Dashboard.module.css';
 
@@ -39,6 +40,7 @@ export default function Dashboard() {
       <div className={styles.grid}>
         <div className={styles.column}>
           <ProgressBar percentBySubjects={stats.percentBySubjects} percentByHours={stats.percentByHours} />
+          <CompletedAverages cbc={stats.cbcAverage} career={stats.careerAverage} />
           <CurrentAverages subjects={stats.inProgressSubjects} />
           <SemesterProgressTable rows={stats.approvedBySemester} />
         </div>

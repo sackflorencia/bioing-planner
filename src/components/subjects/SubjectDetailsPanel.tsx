@@ -19,6 +19,7 @@ interface SubjectDetailsPanelProps {
   onChangePartial: (subjectId: string, partialId: string, value: number | null) => void;
   onRegisterFinal: (subjectId: string, grade: number) => void;
   onPromote: (subjectId: string) => void;
+  onChangePromotionConfig: (subjectId: string, isPromotable: boolean, promotionAverage?: number) => void;
 }
 
 function subjectName(allSubjects: SubjectWithStatus[], id: string): string {
@@ -38,6 +39,7 @@ export default function SubjectDetailsPanel({
   onChangePartial,
   onRegisterFinal,
   onPromote,
+  onChangePromotionConfig,
 }: SubjectDetailsPanelProps) {
   const prerequisiteNames = useMemo(
     () => subject.prerequisites.map((id) => subjectName(allSubjects, id)),
@@ -174,6 +176,9 @@ export default function SubjectDetailsPanel({
           onRegisterFinal={(grade) => onRegisterFinal(subject.id, grade)}
           onPromote={() => onPromote(subject.id)}
           onUnmarkInProgress={() => onUnmarkInProgress(subject.id)}
+          onChangePromotionConfig={(isPromotable, promotionAverage) =>
+            onChangePromotionConfig(subject.id, isPromotable, promotionAverage)
+          }
         />
       ) : null}
     </Modal>

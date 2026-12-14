@@ -1,6 +1,6 @@
 import type { Subject, SubjectStatus, SubjectWithStatus } from '../interfaces/Subject';
 import type { AcademicRecord } from '../interfaces/AcademicRecord';
-import { calculateAverage, meetsPromotionRequirement } from './academicUtils';
+import { calculateAverage, meetsPromotionRequirement, roundPartialAverage } from './academicUtils';
 
 /**
  * Lógica de negocio "pura" del plan de estudios: no sabe nada de React,
@@ -101,16 +101,21 @@ export function computeAllSubjectStatuses(
   return subjects.map((subject) => {
     const academicRecord = academicRecords[subject.id];
     const partialAverage = academicRecord ? calculateAverage(academicRecord.partialGrades) : null;
+    const effectiveSubject: Subject = {
+      ...subject,
+      isPromotable: academicRecord?.isPromotable ?? subject.isPromotable,
+      promotionAverage: academicRecord?.promotionAverage ?? subject.promotionAverage,
+    };
 
     return {
-      ...subject,
+      ...effectiveSubject,
       status: computeSubjectStatus(subject, completedIds, inProgressIds, approvedCredits),
       missingPrerequisites: getMissingPrerequisites(subject, completedIds),
       unlocks: getDirectUnlocks(subject.id, subjects),
       approvedCreditsSoFar: approvedCredits,
       academicRecord,
       partialAverage,
-      meetsPromotionRequirement: meetsPromotionRequirement(subject, partialAverage),
+      meetsPromotionRequirement: meetsPromotionRequirement(effectiveSubject, partialAverage),
     };
   });
 }
@@ -161,6 +166,40 @@ export interface CurriculumStats {
    *  "Promedios actuales" del dashboard. Incluye las que todavía no
    *  tienen ningún parcial cargado (partialAverage === null). */
   inProgressSubjects: SubjectWithStatus[];
+  /** Promedios de materias aprobadas con una nota registrada. */
+  cbcAverage: CompletedSubjectAverage;
+  careerAverage: CompletedSubjectAverage;
+}
+
+export interface CompletedSubjectAverage {
+  average: number | null;
+  subjectCount: number;
+}
+
+function calculateCompletedSubjectAverage(subjects: SubjectWithStatus[]): CompletedSubjectAverage {
+  const grades = subjects.flatMap((subject) => {
+    if (subject.status !== 'approved' || !subject.academicRecord) return [];
+    if (subject.academicRecord.passedByPromotion === true) {
+      const partials = subject.academicRecord.partialGrades.slice(0, 2);
+      const firstGrade = partials[0]?.value;
+      const secondGrade = partials[1]?.value;
+      if (firstGrade === null || firstGrade === undefined || secondGrade === null || secondGrade === undefined) {
+        return [];
+      }
+      return [roundPartialAverage((firstGrade + secondGrade) / 2)];
+    }
+    if (subject.academicRecord.passedByPromotion === false) {
+      const finalGrade = subject.academicRecord.finalGrade;
+      return finalGrade === null ? [] : [finalGrade];
+    }
+    return [];
+  });
+
+  if (grades.length === 0) return { average: null, subjectCount: 0 };
+  return {
+    average: Math.round((grades.reduce((sum, grade) => sum + grade, 0) / grades.length) * 100) / 100,
+    subjectCount: grades.length,
+  };
 }
 
 export function computeDashboardStats(subjects: SubjectWithStatus[]): CurriculumStats {
@@ -197,6 +236,9 @@ export function computeDashboardStats(subjects: SubjectWithStatus[]): Curriculum
   const inProgressSubjects = subjects
     .filter((s) => s.status === 'in_progress')
     .sort((a, b) => a.semester - b.semester || a.code.localeCompare(b.code));
+  const gradedSubjects = subjects.filter((subject) => !subject.isElectivePlaceholder);
+  const cbcAverage = calculateCompletedSubjectAverage(gradedSubjects.filter((subject) => subject.semester === 0));
+  const careerAverage = calculateCompletedSubjectAverage(gradedSubjects.filter((subject) => subject.semester !== 0));
 
   return {
     totalSubjects,
@@ -212,5 +254,7 @@ export function computeDashboardStats(subjects: SubjectWithStatus[]): Curriculum
     approvedBySemester,
     nextAvailable,
     inProgressSubjects,
+    cbcAverage,
+    careerAverage,
   };
 }
