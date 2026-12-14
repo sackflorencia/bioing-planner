@@ -19,6 +19,10 @@ El proyecto está diseñado con una arquitectura modular y escalable, preparada 
   * [Información de las materias](#información-de-las-materias)
   * [Planificador de cuatrimestres](#planificador-de-cuatrimestres)
   * [Dashboard](#dashboard)
+  * [Registro de parciales y finales](#registro-de-parciales-y-finales)
+  * [Promoción y final obligatorio](#promoción-y-final-obligatorio)
+  * [Promedios académicos](#promedios-académicos)
+  * [Exportación a Excel](#exportación-a-excel)
   * [Persistencia](#persistencia)
 * [Tecnologías](#tecnologías)
 * [Arquitectura](#arquitectura)
@@ -48,10 +52,14 @@ La aplicación permite:
 * visualizar todas las materias del plan;
 * observar las correlatividades mediante un grafo dirigido;
 * registrar materias aprobadas;
+* marcar materias como cursando y guardar sus notas de parciales y finales;
+* configurar por materia si permite promoción y el promedio mínimo requerido;
+* consultar los promedios del CBC y de la carrera;
 * identificar automáticamente qué materias se encuentran disponibles;
 * consultar información detallada de cada materia;
 * planificar un cuatrimestre;
 * calcular automáticamente la carga horaria;
+* exportar las materias y sus resultados a un archivo Excel;
 * guardar el progreso y las planificaciones utilizando `localStorage`.
 
 No requiere backend ni una base de datos externa.
@@ -108,11 +116,12 @@ La estructura del grafo está preparada para poder incorporar posteriormente fun
 
 Cada materia puede encontrarse en uno de los siguientes estados:
 
-| Estado                     | Descripción                                         |
-| -------------------------- | --------------------------------------------------- |
-| **No cursada / Bloqueada** | La materia tiene una o más correlativas pendientes. |
-| **Disponible**             | Todas sus correlativas fueron aprobadas.            |
-| **Aprobada**               | El usuario registró la materia como aprobada.       |
+| Estado          | Descripción                                         |
+| --------------- | --------------------------------------------------- |
+| **Bloqueada**   | La materia tiene una o más correlativas pendientes. |
+| **Disponible**  | Todas sus correlativas fueron aprobadas.            |
+| **Cursando**    | El usuario inició la cursada y puede registrar evaluaciones. |
+| **Aprobada**    | El usuario registró su aprobación por promoción, final o directamente. |
 
 Los estados se representan visualmente en el grafo para facilitar la identificación rápida del progreso académico.
 
@@ -246,14 +255,16 @@ La aplicación cuenta con un dashboard que permite visualizar rápidamente el pr
 Entre la información disponible se encuentra:
 
 * materias aprobadas;
+* materias actualmente en curso y sus notas de parciales;
 * materias disponibles;
 * materias bloqueadas;
 * porcentaje de avance;
 * horas aprobadas;
 * horas restantes;
-* progreso por ciclo;
+* progreso por cuatrimestre;
 * próximas materias disponibles;
-* información de la planificación del cuatrimestre.
+* información de la planificación del cuatrimestre;
+* promedio de materias aprobadas del CBC y promedio de la carrera sin CBC.
 
 Ejemplo:
 
@@ -270,7 +281,50 @@ Horas restantes:   XXXX
 Progreso: 24%
 ```
 
-Los valores del dashboard se calculan a partir de los datos del plan de estudios y del progreso registrado por el usuario.
+Los valores del dashboard se calculan a partir de los datos del plan de estudios y del progreso registrado por el usuario. La sección **Materias que estás cursando** muestra cada materia en curso, las notas ingresadas para sus parciales y el promedio actual cuando hay notas cargadas. Los parciales sin nota aparecen como pendientes.
+
+## Registro de parciales y finales
+
+Al marcar una materia como **Cursando**, se crea su registro académico. Desde el detalle de la materia se pueden agregar o quitar parciales y cargar sus notas. La cantidad de parciales es variable; cada nota debe estar entre 0 y 10. Los parciales sin nota no se consideran en el promedio.
+
+También se puede registrar la nota de un final:
+
+* la nota queda guardada aunque no alcance para aprobar;
+* una nota de **4 o más** aprueba el final y marca la materia como aprobada por final;
+* una nota menor a 4 no aprueba la materia y esta permanece en curso.
+
+## Promoción y final obligatorio
+
+El régimen de promoción se configura individualmente desde el detalle de cada materia mientras está en curso:
+
+* **Promocionable:** se debe indicar el promedio mínimo requerido por la cátedra;
+* **Final obligatorio:** no se ofrece la acción de promocionar;
+* si todavía no se configuró la materia, la aplicación no asume un régimen ni un promedio por defecto.
+
+Cuando la materia es promocionable y el promedio de parciales alcanza el mínimo configurado, el usuario puede confirmar **Promocionar materia**. La aprobación requiere esa acción explícita; alcanzar el promedio no aprueba la materia automáticamente.
+
+## Promedios académicos
+
+El promedio parcial se calcula con las notas cargadas. Los campos vacíos no cuentan. El resultado se redondea a un entero: desde 0,5 se redondea hacia arriba, con una excepción para no convertir una nota menor a 4 en aprobada: los promedios desde **3,00 hasta 3,99 se redondean a 3**. Por ejemplo, las notas 6 y 7 dan 6,5 y se muestran como 7.
+
+El dashboard distingue estos promedios:
+
+* **Promedios actuales por materia:** solo para materias en curso con al menos una nota de parcial.
+* **Promedio CBC:** promedio aritmético de las materias del CBC aprobadas con una nota válida.
+* **Promedio carrera:** promedio aritmético de las materias aprobadas fuera del CBC con una nota válida.
+
+En los dos promedios de materias aprobadas, las materias sin nota no se cuentan. Una materia aprobada directamente, sin registro de promoción o final, tampoco se cuenta. Para una materia aprobada por promoción se usa el promedio redondeado de sus dos primeros parciales; si falta una de esas notas no aporta al promedio global. Para una materia aprobada por final se usa la nota registrada del final.
+
+## Exportación a Excel
+
+El botón **Exportar Excel** del dashboard descarga `bioingenieria-materias.xlsx`. El archivo se genera en el navegador con todas las materias del plan y una hoja organizada en bloques de años, similar a una planilla de notas:
+
+| Materia | Primer cuatrimestre | Segundo cuatrimestre | Final | Nota definitiva |
+| ------- | ------------------- | -------------------- | ----- | --------------- |
+
+Los parciales cargados aparecen juntos en la columna del cuatrimestre al que pertenece la materia, separados por `|`. La columna **Final** muestra la nota registrada del examen; **Nota definitiva** muestra la nota de aprobación por promoción o por final cuando corresponde. Los resultados de materias sin cursar quedan vacíos, no se completan con guiones ni ceros.
+
+El CBC aparece en el bloque de primer año. Como el plan no especifica a cuál de sus dos cuatrimestres pertenece cada materia, el archivo lo indica en el título del bloque y ubica sus parciales en la primera columna de cuatrimestre. El resto de los años se agrupa así: 3°–4° cuatrimestres en segundo año, 5°–6° en tercero, 7°–8° en cuarto, 9°–10° en quinto y 11° en sexto. La planilla también incluye los promedios CBC y carrera.
 
 ---
 
@@ -300,6 +354,8 @@ setSemesterPlan()
 clearUserData()
 ```
 
+Además de las materias aprobadas y las planificaciones, se persisten las materias en curso y sus registros académicos: notas de parciales, nota de final, modalidad de aprobación y configuración de promoción por materia.
+
 Esta separación permite reemplazar posteriormente `localStorage` por una API o base de datos sin tener que modificar toda la interfaz de la aplicación.
 
 ---
@@ -317,6 +373,10 @@ Esta separación permite reemplazar posteriormente `localStorage` por una API o 
 ## Persistencia
 
 * **Web Storage API / localStorage** — almacenamiento local del progreso y las planificaciones.
+
+## Exportación
+
+* **fflate** — empaquetado ZIP de los documentos XML que forman el archivo `.xlsx`.
 
 ## Backend
 
@@ -400,6 +460,7 @@ src/
 │
 ├── interfaces/
 │   ├── Subject.ts
+│   ├── AcademicRecord.ts
 │   ├── SemesterPlan.ts
 │   └── ...
 │
@@ -409,10 +470,12 @@ src/
 │   └── Planner/
 │
 ├── services/
-│   └── storageService.ts
+│   ├── storageService.ts
+│   └── curriculumExcelService.ts
 │
 ├── utils/
 │   ├── curriculumUtils.ts
+│   ├── academicUtils.ts
 │   └── ...
 │
 ├── App.tsx
@@ -439,6 +502,8 @@ interface Subject {
     weeklyHours: number;
     totalHours: number;
     prerequisites: string[];
+    isPromotable?: boolean;
+    promotionAverage?: number;
 }
 ```
 
@@ -453,6 +518,25 @@ interface Subject {
 | `weeklyHours`   | Carga horaria semanal.                                   |
 | `totalHours`    | Carga horaria total.                                     |
 | `prerequisites` | Identificadores de las materias o requisitos necesarios. |
+| `isPromotable`  | Régimen de promoción base, si está definido.             |
+| `promotionAverage` | Promedio mínimo para promocionar, si se conoce.       |
+
+La configuración real de promoción se guarda por usuario en el registro académico de la materia. No hay un promedio universal predefinido, porque el requisito depende de la cátedra.
+
+El registro académico contiene las notas parciales, la nota del final, la modalidad de aprobación y la configuración editable de promoción:
+
+```ts
+interface AcademicRecord {
+    subjectId: string;
+    partialGrades: { id: string; label: string; value: number | null }[];
+    finalGrade: number | null;
+    isPromotable?: boolean;
+    promotionAverage?: number;
+    passedByPromotion?: boolean;
+}
+```
+
+Los promedios no se persisten: se recalculan a partir de las notas guardadas.
 
 Las correlatividades se almacenan mediante **identificadores estables**, no mediante nombres.
 
@@ -816,7 +900,8 @@ Los datos del usuario se almacenan en el navegador mediante `localStorage`.
 
 Esto incluye principalmente:
 
-* materias aprobadas;
+* materias aprobadas y materias en curso;
+* parciales, finales y configuración de promoción por materia;
 * planificaciones de cuatrimestres.
 
 Los datos no se envían a ningún servidor.
@@ -922,10 +1007,7 @@ La arquitectura actual está preparada para incorporar funcionalidades como:
 * diferentes carreras;
 * horarios de cursada;
 * calendario académico;
-* registro de notas;
-* promedio;
-* materias cursadas pero no aprobadas;
-* finales;
+* historial de intentos y recursadas de materias;
 * diferenciación entre correlatividades de cursada y aprobación;
 * recomendaciones automáticas de materias;
 * optimización del recorrido académico;
