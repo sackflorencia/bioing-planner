@@ -153,6 +153,7 @@ export interface CurriculumStats {
   lockedCount: number;
   totalHours: number;
   approvedHours: number;
+  approvedCredits: number;
   remainingHours: number;
   /** Progreso en % según cantidad de materias aprobadas / total. */
   percentBySubjects: number;
@@ -213,6 +214,9 @@ export function computeDashboardStats(subjects: SubjectWithStatus[]): Curriculum
   const approvedHours = subjects
     .filter((s) => s.status === 'approved')
     .reduce((sum, s) => sum + s.totalHours, 0);
+  const approvedCredits = subjects
+    .filter((s) => s.status === 'approved')
+    .reduce((sum, s) => sum + s.weeklyHours, 0);
   const remainingHours = totalHours - approvedHours;
 
   const percentBySubjects = totalSubjects === 0 ? 0 : Math.round((approvedCount / totalSubjects) * 100);
@@ -248,6 +252,7 @@ export function computeDashboardStats(subjects: SubjectWithStatus[]): Curriculum
     lockedCount,
     totalHours,
     approvedHours,
+    approvedCredits,
     remainingHours,
     percentBySubjects,
     percentByHours,

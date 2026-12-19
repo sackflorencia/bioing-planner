@@ -259,6 +259,7 @@ Entre la información disponible se encuentra:
 * materias disponibles;
 * materias bloqueadas;
 * porcentaje de avance;
+* créditos aprobados, calculados como la suma de las horas semanales de las materias aprobadas;
 * horas aprobadas;
 * horas restantes;
 * progreso por cuatrimestre;

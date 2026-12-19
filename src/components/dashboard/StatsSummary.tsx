@@ -11,6 +11,7 @@ export default function StatsSummary({ stats }: StatsSummaryProps) {
     { label: 'Materias cursando', value: stats.inProgressCount, tone: 'inProgress' as const },
     { label: 'Materias disponibles', value: stats.availableCount, tone: 'available' as const },
     { label: 'Materias bloqueadas', value: stats.lockedCount, tone: 'locked' as const },
+    { label: 'Créditos aprobados', value: stats.approvedCredits, tone: 'approved' as const },
     { label: 'Horas aprobadas', value: `${stats.approvedHours} h`, tone: 'neutral' as const },
     { label: 'Horas restantes', value: `${stats.remainingHours} h`, tone: 'neutral' as const },
   ];
